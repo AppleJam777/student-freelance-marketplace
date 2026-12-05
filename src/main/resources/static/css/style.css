@@ -1,0 +1,15 @@
+body { background: #f5f7fb; }
+
+.hero {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: white;
+    padding: 90px 0;
+}
+.hero .btn { padding: 12px 28px; font-weight: 600; }
+
+.gig-card { border: none; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); transition: transform .15s; }
+.gig-card:hover { transform: translateY(-4px); }
+
+.auth-card { max-width: 420px; margin: 60px auto; border: none; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+
+.feature-icon { font-size: 40px; }

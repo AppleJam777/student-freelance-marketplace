@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <title>My Gigs</title>
+</head>
+<body>
+    <div th:replace="~{fragments :: navbar}"></div>
+
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="mb-0">My gigs</h2>
+            <a th:href="@{/gigs/new}" class="btn btn-primary">Post a gig</a>
+        </div>
+
+        <div class="alert alert-light border" th:if="${#lists.isEmpty(gigs)}">
+            No gigs yet. Post your first gig to start receiving applications.
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6" th:each="gig : ${gigs}">
+                <div class="card gig-card h-100">
+                    <div class="card-body">
+                        <h5 th:text="${gig.title}"></h5>
+                        <span class="badge bg-success me-1">₹<span th:text="${gig.budget}"></span></span>
+                        <span class="badge"
+                              th:classappend="${gig.status.name() == 'OPEN'} ? 'bg-primary' : 'bg-secondary'"
+                              th:text="${gig.status}"></span>
+                    </div>
+                    <div class="card-footer bg-white border-0 pb-3">
+                        <a th:href="@{/gigs/{id}/applicants(id=${gig.gigId})}" class="btn btn-outline-primary btn-sm">View applicants</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
