@@ -11,13 +11,16 @@ public class ApplicationController {
     private final GigRepository gigRepository;
     private final UserRepository userRepository;
     private final GigApplicationRepository applicationRepository;
+    private final RatingService ratingService;
 
     public ApplicationController(GigRepository gigRepository,
                                  UserRepository userRepository,
-                                 GigApplicationRepository applicationRepository) {
+                                 GigApplicationRepository applicationRepository,
+                                 RatingService ratingService) {
         this.gigRepository = gigRepository;
         this.userRepository = userRepository;
         this.applicationRepository = applicationRepository;
+        this.ratingService = ratingService;
     }
 
     private User currentUser(HttpSession session) {
@@ -87,6 +90,9 @@ public class ApplicationController {
 
         model.addAttribute("gig", gig);
         model.addAttribute("applications", applicationRepository.findByGigOrderByAppliedAtDesc(gig));
+        model.addAttribute("ratings", ratingService.forFreelancers(
+                applicationRepository.findByGigOrderByAppliedAtDesc(gig).stream()
+                        .map(GigApplication::getFreelancer).toList()));
         return "gig-applicants";
     }
 

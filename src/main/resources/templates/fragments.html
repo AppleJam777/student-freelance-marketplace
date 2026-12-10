@@ -18,5 +18,9 @@
         </div>
     </div>
 </nav>
+<span th:fragment="stars(value)">
+    <i th:each="i : ${#numbers.sequence(1,5)}" class="bi"
+       th:classappend="${i <= value + 0.5} ? 'bi-star-fill text-warning' : 'bi-star text-muted'"></i>
+</span>
 </body>
 </html>

@@ -29,6 +29,28 @@
             </div>
         </div>
     </div>
+    <div class="card gig-card mb-3">
+        <div class="card-body p-4">
+            <h5 class="mb-3">
+                Reviews
+                <span th:if="${rating != null}" class="ms-2">
+                <span th:replace="~{fragments :: stars(${rating.average})}"></span>
+                <small class="text-muted"
+                       th:text="${#numbers.formatDecimal(rating.average,1,1)} + ' (' + ${rating.count} + ')'"></small>
+            </span>
+            </h5>
+
+            <p class="text-muted mb-0" th:if="${#lists.isEmpty(reviews)}">No reviews yet.</p>
+
+            <div class="border-top pt-3 mt-3" th:each="rv : ${reviews}">
+                <div>
+                    <span th:replace="~{fragments :: stars(${rv.rating})}"></span>
+                    <small class="text-muted ms-2" th:text="${rv.client.name} + ', ' + ${rv.createdAt.toLocalDate()}"></small>
+                </div>
+                <p class="mb-0" th:if="${rv.comment != null and !rv.comment.isEmpty()}" th:text="${rv.comment}"></p>
+            </div>
+        </div>
+    </div>
 
     <div class="card gig-card" th:if="${role == 'CLIENT'}">
         <div class="card-body p-4">

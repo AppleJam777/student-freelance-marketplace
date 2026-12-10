@@ -1,5 +1,5 @@
 package com.mehfooz.marketplace;
-
+import java.util.List;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,15 +15,18 @@ public class ServiceController {
     private final UserRepository userRepository;
     private final GigRepository gigRepository;
     private final GigApplicationRepository applicationRepository;
+    private final RatingService ratingService;
 
     public ServiceController(ServiceOfferRepository serviceRepository,
                              UserRepository userRepository,
                              GigRepository gigRepository,
-                             GigApplicationRepository applicationRepository) {
+                             GigApplicationRepository applicationRepository,
+                             RatingService ratingService) {
         this.serviceRepository = serviceRepository;
         this.userRepository = userRepository;
         this.gigRepository = gigRepository;
         this.applicationRepository = applicationRepository;
+        this.ratingService = ratingService;
     }
 
     private User currentUser(HttpSession session) {
@@ -37,10 +40,10 @@ public class ServiceController {
                          HttpSession session, Model model) {
         if (currentUser(session) == null) return "redirect:/login";
 
-        model.addAttribute("services", serviceRepository.search(category, keyword.trim()));
-        model.addAttribute("categories", Categories.ALL);
-        model.addAttribute("keyword", keyword);
-        model.addAttribute("selectedCategory", category);
+        List<ServiceOffer> found = serviceRepository.search(category, keyword.trim());
+        model.addAttribute("services", found);
+        model.addAttribute("ratings", ratingService.forFreelancers(
+                found.stream().map(ServiceOffer::getFreelancer).toList()));
         return "services";
     }
 
@@ -54,6 +57,8 @@ public class ServiceController {
 
         model.addAttribute("service", service);
         model.addAttribute("role", user.getRole().name());
+        model.addAttribute("rating", ratingService.forFreelancer(service.getFreelancer()));
+        model.addAttribute("reviews", ratingService.reviewsFor(service.getFreelancer()));
         return "service-detail";
     }
 

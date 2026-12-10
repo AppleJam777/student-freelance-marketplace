@@ -32,6 +32,14 @@
                           th:text="${app.status}"></span>
                 </div>
                 <p class="text-muted mb-2">College: <span th:text="${app.freelancer.college}"></span></p>
+                <p class="mb-2" th:with="info=${ratings[app.freelancer.userId]}">
+    <span th:if="${info != null}">
+        <span th:replace="~{fragments :: stars(${info.average})}"></span>
+        <small class="text-muted"
+               th:text="${#numbers.formatDecimal(info.average,1,1)} + ' (' + ${info.count} + ' reviews)'"></small>
+    </span>
+                    <small class="text-muted" th:if="${info == null}">No reviews yet</small>
+                </p>
                 <p th:text="${app.proposal}"></p>
                 <a th:href="@{/gigs/{id}/chat/{fid}(id=${gig.gigId},fid=${app.freelancer.userId})}"
                    class="btn btn-outline-secondary btn-sm mb-2">Chat</a>

@@ -34,6 +34,12 @@
                     <div class="card-footer bg-white border-0 pb-3">
                         <a th:href="@{/gigs/{id}/applicants(id=${gig.gigId})}" class="btn btn-outline-primary btn-sm">View applicants</a>
                         <a th:href="@{/gigs/{id}/messages(id=${gig.gigId})}" class="btn btn-outline-secondary btn-sm ms-2">Messages</a>
+                        <a th:if="${gig.status.name() == 'ASSIGNED'}" th:href="@{/gigs/{id}/pay(id=${gig.gigId})}"
+                           class="btn btn-success btn-sm ms-2">Pay and close</a>
+                        <a th:if="${gig.status.name() == 'COMPLETED'}" th:href="@{/gigs/{id}/pay(id=${gig.gigId})}"
+                           class="btn btn-outline-secondary btn-sm ms-2">Receipt</a>
+                        <a th:if="${gig.status.name() == 'COMPLETED'}" th:href="@{/gigs/{id}/review(id=${gig.gigId})}"
+                           class="btn btn-warning btn-sm ms-2">Rate freelancer</a>
                     </div>
                 </div>
             </div>

@@ -26,6 +26,7 @@
                           th:classappend="${app.status.name() == 'ACCEPTED'} ? 'bg-success' : (${app.status.name() == 'REJECTED'} ? 'bg-danger' : 'bg-warning text-dark')"
                           th:text="${app.status}"></span>
                 </div>
+                <p class="text-muted mb-2">Job status: <b th:text="${app.gig.status}"></b></p>
                 <p class="text-muted mb-2">Budget: ₹<span th:text="${app.gig.budget}"></span></p>
                 <p class="mb-0" th:text="${app.proposal}"></p>
                 <a th:if="${app.status.name() == 'ACCEPTED'}"
