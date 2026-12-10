@@ -33,6 +33,8 @@
                 </div>
                 <p class="text-muted mb-2">College: <span th:text="${app.freelancer.college}"></span></p>
                 <p th:text="${app.proposal}"></p>
+                <a th:href="@{/gigs/{id}/chat/{fid}(id=${gig.gigId},fid=${app.freelancer.userId})}"
+                   class="btn btn-outline-secondary btn-sm mb-2">Chat</a>
 
                 <div th:if="${app.status.name() == 'PENDING' and gig.status.name() == 'OPEN'}" class="d-flex gap-2">
                     <form th:action="@{/applications/{id}/accept(id=${app.applicationId})}" method="post">

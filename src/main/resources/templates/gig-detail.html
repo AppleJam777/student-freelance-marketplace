@@ -23,7 +23,10 @@
                       th:text="${gig.status}"></span>
             </div>
         </div>
-
+        <div th:if="${role == 'FREELANCER' and gig.status.name() == 'OPEN'}" class="mb-3">
+            <a th:href="@{/gigs/{id}/chat/{fid}(id=${gig.gigId},fid=${session.userId})}"
+               class="btn btn-outline-primary"><i class="bi bi-chat-dots"></i> Ask the client a question</a>
+        </div>
         <div class="card gig-card" th:if="${role == 'FREELANCER' and gig.status.name() == 'OPEN'}">
             <div class="card-body p-4">
                 <div class="alert alert-success mb-0" th:if="${alreadyApplied}">You have applied to this gig.</div>

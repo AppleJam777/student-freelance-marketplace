@@ -28,6 +28,9 @@
                 </div>
                 <p class="text-muted mb-2">Budget: ₹<span th:text="${app.gig.budget}"></span></p>
                 <p class="mb-0" th:text="${app.proposal}"></p>
+                <a th:if="${app.status.name() == 'ACCEPTED'}"
+                   th:href="@{/gigs/{id}/chat/{fid}(id=${app.gig.gigId},fid=${session.userId})}"
+                   class="btn btn-outline-secondary btn-sm mt-2">Open chat</a>
             </div>
         </div>
 

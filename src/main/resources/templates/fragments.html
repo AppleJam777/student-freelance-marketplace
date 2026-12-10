@@ -13,6 +13,8 @@
             <a class="btn btn-light btn-sm ms-2" th:if="${session.role != null}" th:href="@{/logout}">Logout</a>
             <a class="nav-link" th:if="${session.role == null}" th:href="@{/login}">Login</a>
             <a class="btn btn-light btn-sm ms-2" th:if="${session.role == null}" th:href="@{/register}">Register</a>
+            <a class="nav-link" th:if="${session.role == 'CLIENT'}" th:href="@{/services}">Find freelancers</a>
+            <a class="nav-link" th:if="${session.role == 'FREELANCER'}" th:href="@{/my-services}">My services</a>
         </div>
     </div>
 </nav>
