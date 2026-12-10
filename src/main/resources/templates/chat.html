@@ -15,13 +15,24 @@
     <h4 class="mb-1" th:text="'Chat: ' + ${gig.title}"></h4>
     <p class="text-muted" th:text="'With ' + ${partner}"></p>
 
+    <div class="alert alert-warning" th:if="${param.error}">
+        That file could not be sent. Use a PDF, Word, Excel, PowerPoint, text, image or zip file under 10 MB.
+    </div>
     <div id="chatBox" class="card card-body mb-3" style="height: 380px; overflow-y: auto;"
-         th:data-url="@{/gigs/{id}/chat/{fid}/messages(id=${gig.gigId},fid=${freelancerId})}"></div>
+         th:data-url="@{/gigs/{id}/chat/{fid}/messages(id=${gig.gigId},fid=${freelancerId})}"
+         th:data-files="@{/gigs/{id}/chat/{fid}/files(id=${gig.gigId},fid=${freelancerId})}"
+    ></div>
 
-    <form th:action="@{/gigs/{id}/chat/{fid}(id=${gig.gigId},fid=${freelancerId})}" method="post" class="input-group">
-        <input type="text" name="content" class="form-control" maxlength="1000"
-               placeholder="Type a message" autocomplete="off" required>
-        <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i> Send</button>
+
+    <form th:action="@{/gigs/{id}/chat/{fid}(id=${gig.gigId},fid=${freelancerId})}"
+          method="post" enctype="multipart/form-data">
+        <div class="input-group mb-2">
+            <input type="text" name="content" class="form-control" maxlength="1000"
+                   placeholder="Type a message" autocomplete="off">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i> Send</button>
+        </div>
+        <input type="file" name="file" class="form-control form-control-sm">
+        <div class="form-text">Optional attachment: PDF, Word, Excel, PowerPoint, text, image or zip, up to 10 MB.</div>
     </form>
 
     <a th:href="@{/dashboard}" class="btn btn-link mt-2">Back to dashboard</a>
@@ -44,9 +55,22 @@
             const who = document.createElement('div');
             who.className = 'small opacity-75';
             who.textContent = m.sender + ' | ' + m.time;
+            bubble.append(who);
+            if (m.content) {
             const text = document.createElement('div');
             text.textContent = m.content;
-            bubble.append(who, text);
+            bubble.append(text);
+        }
+            if (m.fileName) {
+            const link = document.createElement('a');
+            link.href = box.dataset.files + '/' + m.id;
+            link.className = 'd-block ' + (m.mine ? 'text-white' : '');
+            link.textContent = m.fileName;
+            const icon = document.createElement('i');
+            icon.className = 'bi bi-paperclip me-1';
+            link.prepend(icon);
+            bubble.append(link);
+        }
             row.append(bubble);
             box.append(row);
         });

@@ -1,17 +1,43 @@
 package com.mehfooz.marketplace;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 @Controller
 public class ChatController {
 
-    public record MessageView(String sender, String content, String time, boolean mine) {}
+    public record MessageView(Long id, String sender, String content, String time,
+                              boolean mine, String fileName) {}
+
+    private static final Set<String> ALLOWED = Set.of(
+            "pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx",
+            "txt", "png", "jpg", "jpeg", "zip");
+
+    @Value("${app.upload-dir:uploads}")
+    private String uploadDir;
 
     private final GigRepository gigRepository;
     private final UserRepository userRepository;
@@ -69,7 +95,9 @@ public class ChatController {
 
     @PostMapping("/gigs/{id}/chat/{fid}")
     public String send(@PathVariable Long id, @PathVariable Long fid,
-                       @RequestParam String content, HttpSession session) {
+                       @RequestParam(defaultValue = "") String content,
+                       @RequestParam(required = false) MultipartFile file,
+                       HttpSession session) throws IOException {
         User user = currentUser(session);
         if (user == null) return "redirect:/login";
         Gig gig = gigRepository.findById(id).orElse(null);
@@ -78,16 +106,40 @@ public class ChatController {
             return "redirect:/dashboard";
         }
 
+        String back = "redirect:/gigs/" + id + "/chat/" + fid;
         String text = content.trim();
-        if (!text.isEmpty() && text.length() <= 1000) {
-            ChatMessage m = new ChatMessage();
-            m.setGig(gig);
-            m.setFreelancer(freelancer);
-            m.setSender(user);
-            m.setContent(text);
-            messageRepository.save(m);
+        boolean hasFile = file != null && !file.isEmpty();
+        if (text.length() > 1000 || (text.isEmpty() && !hasFile)) return back;
+
+        ChatMessage m = new ChatMessage();
+        m.setGig(gig);
+        m.setFreelancer(freelancer);
+        m.setSender(user);
+        m.setContent(text);
+
+        if (hasFile) {
+            String original = Paths.get(file.getOriginalFilename() == null ? "file"
+                    : file.getOriginalFilename()).getFileName().toString();
+            int dot = original.lastIndexOf('.');
+            String ext = dot >= 0 ? original.substring(dot + 1).toLowerCase() : "";
+            if (!ALLOWED.contains(ext)) return back + "?error=type";
+
+            String stored = UUID.randomUUID() + "." + ext;
+            Path dir = Paths.get(uploadDir).toAbsolutePath();
+            Files.createDirectories(dir);
+            file.transferTo(dir.resolve(stored));
+
+            m.setAttachmentName(original);
+            m.setStoredName(stored);
         }
-        return "redirect:/gigs/" + id + "/chat/" + fid;
+
+        messageRepository.save(m);
+        return back;
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public String tooLarge(HttpServletRequest request) {
+        return "redirect:" + request.getRequestURI() + "?error=size";
     }
 
     @GetMapping("/gigs/{id}/chat/{fid}/messages")
@@ -104,11 +156,40 @@ public class ChatController {
         DateTimeFormatter f = DateTimeFormatter.ofPattern("dd MMM, HH:mm");
         return messageRepository.findByGigAndFreelancerOrderBySentAtAsc(gig, freelancer).stream()
                 .map(m -> new MessageView(
+                        m.getMessageId(),
                         m.getSender().getName(),
                         m.getContent(),
                         m.getSentAt().format(f),
-                        m.getSender().getUserId().equals(user.getUserId())))
+                        m.getSender().getUserId().equals(user.getUserId()),
+                        m.getAttachmentName()))
                 .toList();
+    }
+
+    @GetMapping("/gigs/{id}/chat/{fid}/files/{mid}")
+    public ResponseEntity<Resource> download(@PathVariable Long id, @PathVariable Long fid,
+                                             @PathVariable Long mid, HttpSession session) {
+        User user = currentUser(session);
+        Gig gig = gigRepository.findById(id).orElse(null);
+        User freelancer = userRepository.findById(fid).orElse(null);
+        if (user == null || gig == null || freelancer == null || !canChat(gig, user, freelancer)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        ChatMessage m = messageRepository.findById(mid).orElse(null);
+        if (m == null || m.getStoredName() == null
+                || !m.getGig().getGigId().equals(id)
+                || !m.getFreelancer().getUserId().equals(fid)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Path file = Paths.get(uploadDir).toAbsolutePath().resolve(m.getStoredName()).normalize();
+        if (!Files.exists(file)) return ResponseEntity.notFound().build();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(m.getAttachmentName(), StandardCharsets.UTF_8).build().toString())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(new FileSystemResource(file));
     }
 
     // Client's inbox: who has messaged about this gig

@@ -6,6 +6,24 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "messages")
 public class ChatMessage {
+    private String attachmentName;
+    private String storedName;
+
+    public String getAttachmentName() {
+        return attachmentName;
+    }
+
+    public void setAttachmentName(String attachmentName) {
+        this.attachmentName = attachmentName;
+    }
+
+    public String getStoredName() {
+        return storedName;
+    }
+
+    public void setStoredName(String storedName) {
+        this.storedName = storedName;
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
